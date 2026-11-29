@@ -8,6 +8,7 @@ const secciones = [
   { ruta: '/admin', texto: 'Inicio', end: true },
   { ruta: '/admin/agenda', texto: 'Agenda' },
   { ruta: '/admin/bloqueos', texto: 'Bloqueos' },
+  { ruta: 'servicios', texto: 'Servicios' },
 ];
 
 export const PanelAdmin = () => {
