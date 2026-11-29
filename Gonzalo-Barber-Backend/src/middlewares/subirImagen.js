@@ -7,14 +7,11 @@ const EXTENSIONES = {
     'image/webp': '.webp'
 }
 
-// 1. Dónde y con qué nombre se guarda
-const storage = multer.diskStorage({
-    destination: 'uploads/galeria',     // la carpeta donde van las fotos de la galería
-    filename: (req, file, cb) => {      // Genear un unico nombre para evitar que nos imagenes con el mismo nombre se sobrescriban entre si.
-        const nombre = `${Date.now()}-${Math.round(Math.random() * 1000)}`
-        cb(null, nombre + EXTENSIONES[file.mimetype])
-    }
-})
+// 1.Con qué nombre se guarda: fecha en milisegundos + número al azar + extensión según el tipo
+const generarNombre = (req, file, cb) => {
+  const nombre = `${Date.now()}-${Math.round(Math.random() * 1000)}`;
+  cb(null, nombre + EXTENSIONES[file.mimetype]);
+};
 
 // 2. Qué formatos se aceptan
 const fileFilter = (req, file, cb) => {
@@ -27,9 +24,17 @@ const fileFilter = (req, file, cb) => {
     }
 }
 
-// 3. Peso máximo
-export const subirImagen = multer({
-    storage,
+
+// 3. Arma el middleware de multer para la carpeta que le pases
+const crearSubida = (carpeta) =>
+  multer({
+    storage: multer.diskStorage({
+      destination: carpeta,      // dónde se guarda
+      filename: generarNombre,   // con qué nombre
+    }),
     fileFilter,
-    limits: { fileSize: 5 * 1024 * 1024 }    // 5 MB, en bytes
-}).single('imagen')
+    limits: { fileSize: 5 * 1024 * 1024 },   // 5 MB, en bytes
+  }).single('imagen');
+
+export const subirImagen = crearSubida('uploads/galeria');            // galería: igual que antes
+export const subirImagenProducto = crearSubida('uploads/productos');  // fotos de productos
