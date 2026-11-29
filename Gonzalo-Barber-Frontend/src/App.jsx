@@ -14,6 +14,7 @@ import { AdminInicio } from './paginas/admin/AdminInicio';
 import { AdminAgenda } from './paginas/admin/AdminAgenda';
 import { AdminBloqueos } from './paginas/admin/AdminBloqueos';
 import { AdminServicios } from './paginas/admin/AdminServicios';
+import { AdminProductos } from './paginas/admin/AdminProductos';
 import { NoEncontrada } from './paginas/NoEncontrada.jsx';
 import './App.css';
 
@@ -37,7 +38,8 @@ function App() {
         <Route index element={<AdminInicio />}/>
         <Route path="agenda" element={<AdminAgenda />}/>
         <Route path="bloqueos" element={<AdminBloqueos />}/>
-        <Route path="servicios" element={<AdminServicios />} />
+        <Route path="servicios" element={<AdminServicios />}/>
+        <Route path="productos" element={<AdminProductos />}/>
       </Route>
       <Route path="/perfil" element={
         <RutaProtegida>
