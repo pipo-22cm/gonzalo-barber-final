@@ -11,6 +11,7 @@ const secciones = [
   { ruta: '/admin/servicios', texto: 'Servicios' },
   { ruta: '/admin/productos', texto: 'Productos' },
   { ruta: '/admin/ventas', texto: 'Ventas' },
+  { ruta: '/admin/galeria', texto: 'Galería' },
 ];
 
 export const PanelAdmin = () => {
