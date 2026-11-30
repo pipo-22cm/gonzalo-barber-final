@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { pedir } from '../../utils/api';
-import { API_URL, BACKEND_URL, STOCK_MINIMO } from '../../constantes';
+import { STOCK_MINIMO } from '../../constantes';
+import { urlImagen, enviarFormData } from '../../utils/imagenes';
 
 
 const FORM_INICIAL = {
@@ -15,20 +16,12 @@ const FORM_INICIAL = {
 const esStockBajo = (p) => p.estado && p.stock < STOCK_MINIMO;
 
 /*ESTUDIAR ESTO */
-// La foto: si es una ruta nuestra (/uploads/...) se le antepone el backend
-const urlImagen = (ruta) => (ruta.startsWith('http') ? ruta : `${BACKEND_URL}${ruta}`);
 
 // Sube la foto con FormData (pedir no sirve: arma JSON)
-const subirFoto = async (idProducto, archivo) => {
+const subirFoto = (idProducto, archivo) => {
   const datos = new FormData();
-  datos.append('imagen', archivo); // mismo nombre que .single('imagen')
-  const res = await fetch(`${API_URL}/productos/${idProducto}/imagen`, {
-    method: 'PATCH',
-    credentials: 'include',
-    body: datos, // sin headers: el navegador pone solo el Content-Type con el "boundary"
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.mensaje);
+  datos.append('imagen', archivo);
+  return enviarFormData(`/productos/${idProducto}/imagen`, 'PATCH', datos);
 };
 
 
