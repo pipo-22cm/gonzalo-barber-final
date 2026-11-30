@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { pedir } from '../../utils/api';
 import { fechaHoy, sumarDias, formatearDia, formatearHora } from '../../utils/fechas';
+import { formatearPrecio } from '../../utils/formatos.js';
+import { VentaMostrador } from './VentaMostrador';
 
 const COLOR_ESTADO = {
   pendiente: 'bg-secondary',
@@ -9,8 +11,6 @@ const COLOR_ESTADO = {
 };
 
 const FILTROS_INICIAL = { fecha: fechaHoy(), estado: '', tipo: '' };
-
-const formatearPrecio = (valor) => `$${Number(valor).toLocaleString('es-AR')}`;
 
 const nombreCliente = (v) =>
   v.usuarios ? `${v.usuarios.nombre} ${v.usuarios.apellido}` : 'Sin cliente';
@@ -95,6 +95,7 @@ export const AdminVentas = () => {
 
       {error && <div className="alert alert-danger">{error}</div>}
       {aviso && <div className="alert alert-success">{aviso}</div>}
+      <VentaMostrador alVender={() => setRecargar((r) => r + 1)} />
 
       <div className="panel mb-4">
         <h3 className="h5 mb-3">Pedidos web por cobrar</h3>
