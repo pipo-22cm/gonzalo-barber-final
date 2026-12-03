@@ -18,6 +18,7 @@ import { AdminProductos } from './paginas/admin/AdminProductos';
 import { AdminVentas } from './paginas/admin/AdminVentas';
 import { AdminGaleria } from './paginas/admin/AdminGaleria';
 import { Galeria } from './paginas/Galeria';
+import { Catalogo } from './paginas/Catalogo';
 import { NoEncontrada } from './paginas/NoEncontrada.jsx';
 import './App.css';
 
@@ -53,6 +54,7 @@ function App() {
       } />
       <Route path="/reservar" element={<Reservar />} />
       <Route path="/galeria" element={<Galeria />} />
+      <Route path="/productos" element={<Catalogo />} />
       <Route path='*' element={<NoEncontrada/>}/>
     </Routes>
   )

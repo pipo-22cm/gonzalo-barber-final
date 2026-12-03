@@ -139,6 +139,21 @@ body {
   right: 1rem;
 }
 
+/*Catalogo*/
+.foto-producto {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.foto-producto-vacia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.875rem;
+}
+
 @media (max-width: 768px) {
   .pagina {
     background-attachment: scroll;
