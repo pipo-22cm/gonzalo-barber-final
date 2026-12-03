@@ -16,8 +16,9 @@ import { AdminBloqueos } from './paginas/admin/AdminBloqueos';
 import { AdminServicios } from './paginas/admin/AdminServicios';
 import { AdminProductos } from './paginas/admin/AdminProductos';
 import { AdminVentas } from './paginas/admin/AdminVentas';
-import { NoEncontrada } from './paginas/NoEncontrada.jsx';
 import { AdminGaleria } from './paginas/admin/AdminGaleria';
+import { Galeria } from './paginas/Galeria';
+import { NoEncontrada } from './paginas/NoEncontrada.jsx';
 import './App.css';
 
 function App() {
@@ -51,6 +52,7 @@ function App() {
         </RutaProtegida>
       } />
       <Route path="/reservar" element={<Reservar />} />
+      <Route path="/galeria" element={<Galeria />} />
       <Route path='*' element={<NoEncontrada/>}/>
     </Routes>
   )

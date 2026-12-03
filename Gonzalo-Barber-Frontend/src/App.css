@@ -102,6 +102,43 @@ body {
   padding: 1.5rem;
 }
 
+/*Galeria*/
+
+.foto-galeria {
+  aspect-ratio: 1;
+  object-fit: cover;
+  transition: transform 0.2s;
+}
+
+.foto-galeria:hover {
+  transform: scale(1.03);
+}
+
+.visor-foto {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  cursor: pointer;
+}
+
+.visor-foto img {
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+}
+
+.visor-cerrar {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
 @media (max-width: 768px) {
   .pagina {
     background-attachment: scroll;
