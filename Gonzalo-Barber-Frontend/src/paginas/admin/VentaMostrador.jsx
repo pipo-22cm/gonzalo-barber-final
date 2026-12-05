@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react';
 import { pedir } from '../../utils/api';
 import { formatearPrecio } from '../../utils/formatos';
+import { calcularTotal } from '../../utils/carrito';
 
-//Sacar centavos exactos
-const calcularTotal = (carrito) =>
-  carrito.reduce((suma, item) => suma + Math.round(item.precio * 100) * item.cantidad, 0) / 100;
 
 export const VentaMostrador = ({ alVender }) => {
   const [productos, setProductos] = useState([]);

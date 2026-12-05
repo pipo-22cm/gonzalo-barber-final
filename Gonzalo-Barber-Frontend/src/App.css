@@ -159,3 +159,10 @@ body {
     background-attachment: scroll;
   }
 }
+
+@media (min-width: 992px) {
+  .carrito {
+    position: sticky;
+    top: 1rem;
+  }
+}
