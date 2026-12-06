@@ -15,3 +15,7 @@ export const cambiarEstadoSchema = z.object({
 })
 
 export const actualizarTurnoSchema = crearTurnoSchema.partial({servicio_id: true})
+
+export const turnoAdminSchema = crearTurnoSchema.extend({
+    usuario_id: z.number('El cliente es obligatorio').int().positive()
+})
