@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext.jsx';
 import { Encabezado } from '../componentes/Encabezado.jsx';
 import { PiePagina } from '../componentes/PiePagina.jsx';
+import { pedir } from '../utils/api';
+import { formatearPrecio } from '../utils/formatos';
 import './Perfil.css';
 
 
@@ -20,15 +22,31 @@ const formatearHora = (fechaHora) =>
     hour12: false,
   });
 
+const COLOR_COMPRA = {
+  pendiente: 'bg-secondary',
+  completado: 'bg-success',
+  cancelado: 'bg-danger',
+};
+
+const TEXTO_TIPO = {
+  web: 'Pedido web',
+  mostrador: 'Compra en el local',
+};
+
 export const Perfil = () => {
   const { usuario, cerrarSesion } = useContext(AuthContext);
   const [perfil, setPerfil] = useState(null);
   const [error, setError] = useState('');
   const [turnos, setTurnos] = useState([]);
   const [errorTurnos, setErrorTurnos] = useState('');
-  const [avisoTurnos, setAvisoTurnos] = useState('');      // mensaje verde al cancelar
-  const [cancelando, setCancelando] = useState(null);      // id del turno que se está cancelando
-  const [recargarTurnos, setRecargarTurnos] = useState(0); // al sumarle 1, se vuelven a pedir los turnos
+  const [avisoTurnos, setAvisoTurnos] = useState('');      
+  const [cancelando, setCancelando] = useState(null);      
+  const [recargarTurnos, setRecargarTurnos] = useState(0);
+  const [compras, setCompras] = useState([]);
+  const [recargarCompras, setRecargarCompras] = useState(0);
+  const [cancelandoCompra, setCancelandoCompra] = useState(null);
+  const [avisoCompra, setAvisoCompra] = useState('');
+  const [errorCompra, setErrorCompra] = useState('');
 
   useEffect(() => {
     const cargarPerfil = async () => {
@@ -78,35 +96,60 @@ export const Perfil = () => {
     cargarTurnos();
   }, [usuario, recargarTurnos]);
 
-  const cancelarTurno = async (idTurno) => {
-
-    if (!window.confirm('¿Seguro que querés cancelar este turno?')) return;
-
-    setCancelando(idTurno);
-    setErrorTurnos('');
-    setAvisoTurnos('');
-
+useEffect(() => {
+  if (usuario?.rol !== 'cliente') return;
+  const cargarCompras = async () => {
     try {
-      const res = await fetch(
-        `http://localhost:3000/gonzaloBarber/turnos/${idTurno}/cancelar`,
-        { method: 'PATCH', credentials: 'include' }
-      );
-      const data = await res.json();
-
-      if (!res.ok) {
-        setErrorTurnos(data.mensaje);
-        return;
-      }
-
-      setAvisoTurnos(data.mensaje);
-      setRecargarTurnos((r) => r + 1);
+      const data = await pedir('/ventas/mis-compras');
+      setCompras(data.ventas);
     } catch (err) {
-      console.error(err);
-      setErrorTurnos('No se pudo conectar con el servidor');
-    } finally {
-      setCancelando(null);
+      setErrorCompra(err.message);
     }
   };
+  cargarCompras();
+}, [usuario, recargarCompras]);
+
+
+const cancelarTurno = async (idTurno) => {
+  if (!window.confirm('¿Seguro que querés cancelar este turno?')) return;
+  setCancelando(idTurno);
+  setErrorTurnos('');
+  setAvisoTurnos('');
+  try {
+    const res = await fetch(
+      `http://localhost:3000/gonzaloBarber/turnos/${idTurno}/cancelar`,
+      { method: 'PATCH', credentials: 'include' }
+    );
+    const data = await res.json();
+    if (!res.ok) {
+      setErrorTurnos(data.mensaje);
+      return;
+    }
+    setAvisoTurnos(data.mensaje);
+    setRecargarTurnos((r) => r + 1);
+  } catch (err) {
+    console.error(err);
+    setErrorTurnos('No se pudo conectar con el servidor');
+  } finally {
+    setCancelando(null);
+  }
+};
+
+const cancelarCompra = async (idVenta) => {
+  if (!window.confirm('¿Desea cancelar este pedido?')) return;
+  setCancelandoCompra(idVenta);
+  setAvisoCompra('');
+  setErrorCompra('');
+  try {
+    const data = await pedir(`/ventas/${idVenta}/cancelar`, { metodo: 'PATCH' });
+    setAvisoCompra(data.mensaje);
+    setRecargarCompras((r) => r + 1);
+  } catch (err) {
+    setErrorCompra(err.message);
+  } finally {
+    setCancelandoCompra(null);
+  }
+};
 
 if (error) {
   return <p className="text-white text-center mt-5">{error}</p>;
@@ -116,19 +159,17 @@ if (!perfil) {
   return <p className="text-white text-center mt-5">Cargando...</p>;
 }
 
-  const ahora = new Date();
+const ahora = new Date();
+const proximos = turnos
+  .filter((t) =>
+    (t.estado === 'pendiente' || t.estado === 'confirmado') &&
+    new Date(t.fecha_hora) > ahora
+  )
+  .sort((a, b) => new Date(a.fecha_hora) - new Date(b.fecha_hora));
 
-  const proximos = turnos
-    .filter((t) =>
-      (t.estado === 'pendiente' || t.estado === 'confirmado') &&
-      new Date(t.fecha_hora) > ahora
-    )
-    .sort((a, b) => new Date(a.fecha_hora) - new Date(b.fecha_hora));
-
-  
-  const historial = turnos
-    .filter((t) => t.estado === 'completado')
-    .sort((a, b) => new Date(b.fecha_hora) - new Date(a.fecha_hora));
+const historial = turnos
+  .filter((t) => t.estado === 'completado')
+  .sort((a, b) => new Date(b.fecha_hora) - new Date(a.fecha_hora));
 
   
 
@@ -216,6 +257,65 @@ if (!perfil) {
                   </div>
                 ))
               )}
+                       <h2 className="h5 mt-4 mb-3">Mis compras</h2>
+
+          {avisoCompra && <div className="alert alert-success">{avisoCompra}</div>}
+          {errorCompra && <div className="alert alert-danger">{errorCompra}</div>}
+
+          {compras.length === 0 ? (
+            <p>
+              Todavía no hiciste compras.{' '}
+              <Link to="/productos" className="link-light">Ver productos</Link>
+            </p>
+          ) : (
+            compras.map((v) => (
+              <div
+                key={v.id_venta}
+                className={`border rounded p-3 mb-2 ${v.estado === 'cancelado' ? 'opacity-50' : ''}`}
+              >
+                <div className="d-flex justify-content-between flex-wrap gap-2">
+                  <div>
+                    <strong>Pedido #{v.id_venta}</strong>
+                    <div className="small text-white-50">
+                      {formatearDia(v.created_at)} · {TEXTO_TIPO[v.tipo_venta]}
+                    </div>
+                  </div>
+                  <div>
+                    <span className={`badge ${COLOR_COMPRA[v.estado]}`}>{v.estado}</span>
+                  </div>
+                </div>
+
+                <ul className="list-unstyled small my-2">
+                  {v.detalle_ventas.map((d) => (
+                    <li key={d.producto_id}>
+                      {d.cantidad} x {d.productos?.nombre}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                  <span className="fw-bold">{formatearPrecio(v.total)}</span>
+
+                  {v.estado === 'pendiente' && (
+                    <button
+                      type="button"
+                      className="btn btn-outline-light btn-sm"
+                      onClick={() => cancelarCompra(v.id_venta)}
+                      disabled={cancelandoCompra === v.id_venta}
+                    >
+                      {cancelandoCompra === v.id_venta ? 'Cancelando...' : 'Cancelar pedido'}
+                    </button>
+                  )}
+                </div>
+
+                {v.estado === 'pendiente' && (
+                  <p className="small text-white-50 mt-2 mb-0">
+                    Pasá a retirarlo por la barbería y lo pagás en efectivo.
+                  </p>
+                )}
+              </div>
+            ))
+          )}
             </>
           )}
         </div>
