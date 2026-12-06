@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import logo from '../assets/logo.jpg';
 
@@ -27,7 +27,12 @@ export const PanelAdmin = () => {
           </div>
 
           <div className="d-flex align-items-center gap-3">
-            <span className="small">{usuario.nombre}</span>
+            <span className="small">{`Hola ${usuario.nombre}👋 `}</span>
+            <Link to="/perfil" className="link-light text-decoration-none" title="Ir a mi perfil">
+                <button type="button" className="btn btn-outline-light btn-sm">
+                  Perfil
+               </button>
+            </Link>
             <button type="button" className="btn btn-outline-light btn-sm" onClick={cerrarSesion}>
               Cerrar sesión
             </button>
