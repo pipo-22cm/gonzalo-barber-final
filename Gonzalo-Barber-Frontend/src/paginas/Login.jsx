@@ -2,9 +2,9 @@ import React, { useState, useContext } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext.jsx';
 import logo from '../assets/logo.jpg';
+import { pedir } from '../utils/api';
 
 
-const API_URL = 'http://localhost:3000/gonzaloBarber';
 
 export const Login = () => {
     const [email, setEmail] = useState('');
@@ -23,20 +23,7 @@ export const Login = () => {
         setCargando(true);
 
         try {
-            const respuesta = await fetch(`${API_URL}/auth/login`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ email, password }),
-                credentials: 'include' 
-            });
-
-            const data = await respuesta.json();
-
-            if (!respuesta.ok) {
-                throw new Error(data.mensaje || 'Error al iniciar sesión');
-            }
+            const data = await pedir('/auth/login', { metodo: 'POST', cuerpo: { email, password } });
 
             setUsuario(data.usuario);
             const inicio = data.usuario.rol === 'admin' ? '/admin' : '/perfil';

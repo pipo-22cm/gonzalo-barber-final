@@ -2,9 +2,9 @@ import { useState, useContext } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext.jsx';
 import logo from '../assets/logo.jpg';
+import { pedir } from '../utils/api';
 
 const API_URL = 'http://localhost:3000/gonzaloBarber';
-
 export const Registro = () => {
   const [form, setForm] = useState({
     nombre: '',
@@ -41,25 +41,15 @@ export const Registro = () => {
 
     setCargando(true);
     try {
-      const respuestaRegistro = await fetch(`${API_URL}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(datos),
-        credentials: 'include'
-      });
-      const dataRegistro = await respuestaRegistro.json();
-      if (!respuestaRegistro.ok) {
-        throw new Error(dataRegistro.mensaje || 'No se pudo crear la cuenta');
-      }
+      await pedir('/auth/register', { metodo: 'POST', cuerpo: datos });
 
-      const respuestaLogin = await fetch(`${API_URL}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: form.email, password: form.password }),
-        credentials: 'include'
-      });
-      const dataLogin = await respuestaLogin.json();
-      if (!respuestaLogin.ok) {
+      let dataLogin;
+      try {
+        dataLogin = await pedir('/auth/login', {
+          metodo: 'POST',
+          cuerpo: { email: form.email, password: form.password },
+        });
+      } catch {
         navigate('/login', { state: { desde } });
         return;
       }

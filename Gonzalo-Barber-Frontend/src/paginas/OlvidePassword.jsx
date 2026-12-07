@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import logo from '../assets/logo.jpg';
+import { pedir } from '../utils/api';
 
-const API_URL = 'http://localhost:3000/gonzaloBarber';
 
 export const OlvidePassword = () => {
   const [email, setEmail] = useState('');
@@ -16,17 +16,7 @@ export const OlvidePassword = () => {
     setCargando(true);
 
     try {
-      const respuesta = await fetch(`${API_URL}/auth/olvide-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email })
-      });
-      const data = await respuesta.json();
-
-      if (!respuesta.ok) {
-        throw new Error(data.mensaje || 'No se pudo enviar el enlace');
-      }
-
+      const data = await pedir('/auth/olvide-password', { metodo: 'POST', cuerpo: { email } });
       setMensaje(data.mensaje);
     } catch (err) {
       setError(err.message || 'No se pudo conectar con el servidor');

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import logo from '../assets/logo.jpg';
+import { pedir } from '../utils/api';
 
-const API_URL = 'http://localhost:3000/gonzaloBarber';
 
 export const RestablecerPassword = () => {
   const [searchParams] = useSearchParams();
@@ -26,17 +26,7 @@ export const RestablecerPassword = () => {
 
     setCargando(true);
     try {
-      const respuesta = await fetch(`${API_URL}/auth/restablecer-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, password })
-      });
-      const data = await respuesta.json();
-
-      if (!respuesta.ok) {
-        throw new Error(data.mensaje || 'No se pudo cambiar la contraseña');
-      }
-
+      const data = await pedir('/auth/restablecer-password', { metodo: 'POST', cuerpo: { token, password } });
       setMensaje(data.mensaje);
       setTimeout(() => navigate('/login'), 3000);
     } catch (err) {
