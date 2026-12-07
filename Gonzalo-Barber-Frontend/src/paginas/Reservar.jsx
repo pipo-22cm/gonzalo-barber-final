@@ -3,21 +3,35 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { Encabezado } from '../componentes/Encabezado';
 import { PiePagina } from '../componentes/PiePagina';
+import { fechaHoy } from '../utils/fechas';
+
+const CLAVE_RESERVA = 'reservaPendiente';
 
 export const Reservar = () => {
     const { usuario, setUsuario } = useContext(AuthContext);
     const navigate = useNavigate();
+     const [pendiente, setPendiente] = useState(() => {
+      try {
+        const guardado = sessionStorage.getItem(CLAVE_RESERVA);
+        return guardado ? JSON.parse(guardado) : null;
+      } catch {
+        return null;
+      }
+    });
     const [servicios, setServicios] = useState([]);
     const [servicioElegido, setServicioElegido] = useState(null);
     const [error, setError] = useState('');
-    const [fecha, setFecha] = useState('');
+    const [fecha, setFecha] = useState(
+      pendiente && pendiente.fecha >= fechaHoy() ? pendiente.fecha : ''
+    );
     const [horarios, setHorarios] = useState([]);
     const [horaElegida, setHoraElegida] = useState(null);
     const [cargandoHorarios, setCargandoHorarios] = useState(false);
     const [recargar, setRecargar] = useState(0);         
     const [enviando, setEnviando] = useState(false);     
     const [errorReserva, setErrorReserva] = useState('');
-    const [mensajeOk, setMensajeOk] = useState('');      
+    const [mensajeOk, setMensajeOk] = useState('');
+   
 
     useEffect(() => {
       const cargarServicios = async () => {
@@ -31,6 +45,10 @@ export const Reservar = () => {
           }
       
           setServicios(data.servicios);
+          if (pendiente) {
+            const servicio = data.servicios.find((s) => s.id_servicio === pendiente.servicio_id);
+            if (servicio) setServicioElegido(servicio);
+          }
         } catch (err) {
           console.error(err);
           setError('No se pudo conectar con el servidor');
@@ -63,6 +81,10 @@ export const Reservar = () => {
             }
 
             setHorarios(data.horarios);
+            if (pendiente) {
+              if (data.horarios.includes(pendiente.hora)) setHoraElegida(pendiente.hora);
+              setPendiente(null);
+            }
           } catch (err) {
             console.error(err);
             setError('No se pudo conectar con el servidor');
@@ -74,6 +96,14 @@ export const Reservar = () => {
         cargarHorarios();
     }, [servicioElegido, fecha, recargar]);
 
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem(CLAVE_RESERVA);
+    } catch (err){
+      console.warn('No se pudo borrar la reserva:', err);
+    }
+  }, []);
+
     const ahora = new Date();
     const anio = ahora.getFullYear();
     const mes = String(ahora.getMonth() + 1).padStart(2, '0');
@@ -83,10 +113,21 @@ export const Reservar = () => {
       
     const fechaLinda = fecha.split('-').reverse().join('/');
     
+    const irAlLogin = () => {
+      try {
+        sessionStorage.setItem(
+          CLAVE_RESERVA,
+          JSON.stringify({ servicio_id: servicioElegido.id_servicio, fecha, hora: horaElegida })
+        );
+      } catch (err) {
+        console.warn('No se pudo guardar la reserva:', err);
+      }
+      navigate('/login', { state: { desde: '/reservar' } });
+    };
+
     const reservar = async () => {
-    
         if (!usuario) {
-          navigate('/login', { state: { desde: '/reservar' } });
+          irAlLogin();
           return;
         }
 
@@ -108,7 +149,7 @@ export const Reservar = () => {
 
           if (res.status === 401) {
             setUsuario(null);
-            navigate('/login', { state: { desde: '/reservar' } });
+            irAlLogin();
             return;
           }
 
