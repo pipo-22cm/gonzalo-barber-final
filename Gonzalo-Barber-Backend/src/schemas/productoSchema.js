@@ -12,6 +12,7 @@ export const crearProductoSchema = z.object({
 
     descripcion: z.string('La descripción debe ser un texto').trim()
         .max(255, 'La descripción no puede superar los 255 caracteres')
+        .transform((texto) => texto === '' ? null : texto)
         .optional(),
 
     precio: z.number('El precio es obligatorio')
