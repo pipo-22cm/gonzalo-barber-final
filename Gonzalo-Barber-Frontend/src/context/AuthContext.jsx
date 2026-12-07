@@ -16,6 +16,7 @@ export function AuthProvider ({ children }) {
       method: 'POST',
       credentials: 'include'
     });
+    sessionStorage.removeItem('carrito');
     setUsuario(null);
     navigate('/');
   };

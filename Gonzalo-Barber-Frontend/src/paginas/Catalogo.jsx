@@ -8,6 +8,8 @@ import { calcularTotal } from '../utils/carrito';
 import { urlImagen } from '../utils/imagenes';
 import { formatearPrecio } from '../utils/formatos';
 
+const CLAVE_CARRITO = 'carrito';
+
 export const Catalogo = () => {
   const [productos, setProductos] = useState([]);
   const [categorias, setCategorias] = useState([]);
@@ -15,7 +17,14 @@ export const Catalogo = () => {
   const [categoriaId, setCategoriaId] = useState('');
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
-  const [carrito, setCarrito] = useState([]);
+  const [carrito, setCarrito] = useState(() => {
+    try {
+      const guardado = sessionStorage.getItem(CLAVE_CARRITO);
+      return guardado ? JSON.parse(guardado) : [];
+    } catch {
+      return [];
+    }
+  });;
   const [enviando, setEnviando] = useState(false);
   const [errorPedido, setErrorPedido] = useState('');
   const [pedidoHecho, setPedidoHecho] = useState(null);
@@ -33,6 +42,14 @@ export const Catalogo = () => {
     };
     cargarCategorias();
   }, []);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(CLAVE_CARRITO, JSON.stringify(carrito));
+    } catch (err) {
+      console.warn('No se pudo guardar el carrito:', err);
+    }
+  }, [carrito]);
 
   useEffect(() => {
     const espera = setTimeout(async () => {
