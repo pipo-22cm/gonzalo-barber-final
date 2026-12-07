@@ -4,6 +4,7 @@ import { STOCK_MINIMO } from '../../constantes.js';
 import { fechaHoy, formatearDia, formatearHora } from '../../utils/fechas.js';
 import { pedir } from '../../utils/api.js';
 import { AuthContext } from '../../context/AuthContext.jsx';
+import { formatearPrecio } from '../../utils/formatos';
 
 const COLOR_ESTADO = {
   pendiente: 'bg-secondary',
@@ -90,7 +91,7 @@ export const AdminInicio = () => {
       detalle: `${contar('pendiente')} pendientes · ${contar('confirmado')} confirmados · ${contar('completado')} completados`,
     },
     {
-      titulo: 'Cobrado hoy',
+      valor: formatearPrecio(datos.cobradoHoy),
       valor: `$${Number(datos.cobradoHoy).toLocaleString('es-AR')}`,
       detalle: 'Ventas completadas',
     },

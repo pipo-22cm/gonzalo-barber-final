@@ -368,7 +368,7 @@ export const AdminProductos = () => {
                           {p.descripcion && <div className="small text-white-50">{p.descripcion}</div>}
                         </td>
                         <td>{p.categorias?.nombre}</td>
-                        <td>${Number(p.precio).toLocaleString('es-AR')}</td>
+                        <td>{formatearPrecio(p.precio)}</td>
                         <td>
                           {esStockBajo(p)
                             ? <span className="badge bg-danger">{p.stock}</span>

@@ -1,7 +1,7 @@
 import { useState, useEffect, useContext } from 'react';
 import { pedir } from '../../utils/api';
 import { AuthContext } from '../../context/AuthContext.jsx';
-
+import { formatearPrecio } from '../../utils/formatos';
 
 const FORM_INICIAL = { nombre: '', descripcion: '', precio: '', duracion: '' };
 
@@ -182,7 +182,7 @@ export const AdminServicios = () => {
                           {s.descripcion && <div className="small text-white-50">{s.descripcion}</div>}
                         </td>
                         <td>{s.duracion} min</td>
-                        <td>${Number(s.precio).toLocaleString('es-AR')}</td>
+                        <td>{formatearPrecio(s.precio)}</td>
                         <td>
                           <span className={`badge ${s.estado ? 'bg-success' : 'bg-secondary'}`}>
                             {s.estado ? 'Activo' : 'Dado de baja'}
