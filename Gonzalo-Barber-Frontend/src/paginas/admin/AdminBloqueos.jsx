@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { pedir } from '../../utils/api';
 import { fechaHoy, formatearDia, formatearHora } from '../../utils/fechas';
-
+import { AuthContext } from '../../context/AuthContext.jsx';
 
 const FORM_INICIAL = {
   fecha: '',
@@ -19,6 +19,7 @@ export const AdminBloqueos = () => {
   const [enviando, setEnviando] = useState(false);
   const [borrando, setBorrando] = useState(null);
   const [recargar, setRecargar] = useState(0);
+  const { sesionInvalida } = useContext(AuthContext);
 
   
   useEffect(() => {
@@ -27,6 +28,7 @@ export const AdminBloqueos = () => {
         const data = await pedir('/bloqueos');
         setBloqueos(data.bloqueos);
       } catch (err) {
+        if (sesionInvalida(err)) return;
         console.error(err);
         setError(err.message || 'No se pudieron cargar los bloqueos');
       }
@@ -60,6 +62,7 @@ export const AdminBloqueos = () => {
       setForm(FORM_INICIAL);
       setRecargar((r) => r + 1);
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(err.message);
     } finally {
       setEnviando(false);
@@ -78,6 +81,7 @@ export const AdminBloqueos = () => {
       setAviso(data.mensaje);
       setRecargar((r) => r + 1);
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(err.message);
     } finally {
       setBorrando(null);

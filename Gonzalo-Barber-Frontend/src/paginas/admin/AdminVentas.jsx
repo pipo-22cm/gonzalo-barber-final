@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { pedir } from '../../utils/api';
 import { fechaHoy, sumarDias, formatearDia, formatearHora } from '../../utils/fechas';
 import { formatearPrecio } from '../../utils/formatos.js';
 import { VentaMostrador } from './VentaMostrador';
+import { AuthContext } from '../../context/AuthContext.jsx';
+
 
 const COLOR_ESTADO = {
   pendiente: 'bg-secondary',
@@ -27,6 +29,7 @@ export const AdminVentas = () => {
   const [aviso, setAviso] = useState('');
   const [procesando, setProcesando] = useState(null);
   const [recargar, setRecargar] = useState(0);
+  const { sesionInvalida } = useContext(AuthContext);
 
   useEffect(() => {
     const cargar = async () => {
@@ -44,6 +47,7 @@ export const AdminVentas = () => {
         setVentas(dCaja.ventas);
         setTotalCobrado(dCaja.totalCobrado);
       } catch (err) {
+        if (sesionInvalida(err)) return;
         setError(err.message);
       }
     };
@@ -70,6 +74,7 @@ export const AdminVentas = () => {
       setAviso(data.mensaje);
       setRecargar((r) => r + 1);
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(err.message);
     } finally {
       setProcesando(null);

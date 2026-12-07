@@ -1,11 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { pedir } from '../utils/api';
-
+import { AuthContext } from '../context/AuthContext.jsx';
 
 export const BuscadorCliente = ({ id, cliente, alElegir, alQuitar, ayuda }) => {
   const [busqueda, setBusqueda] = useState('');
   const [resultados, setResultados] = useState([]);
   const [error, setError] = useState('');
+  const { sesionInvalida } = useContext(AuthContext);
 
 
   useEffect(() => {
@@ -20,6 +21,7 @@ export const BuscadorCliente = ({ id, cliente, alElegir, alQuitar, ayuda }) => {
         const data = await pedir(`/usuarios?busqueda=${encodeURIComponent(texto)}`);
         setResultados(data.usuarios);
       } catch (err) {
+        if (sesionInvalida(err)) return;
         setError(err.message);
       }
     }, 300);

@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useContext } from 'react';
 import { pedir } from '../../utils/api';
 import { STOCK_MINIMO } from '../../constantes';
 import { urlImagen, enviarFormData } from '../../utils/imagenes';
+import { AuthContext } from '../../context/AuthContext.jsx';
 
 
 const FORM_INICIAL = {
@@ -40,6 +41,7 @@ export const AdminProductos = () => {
   const [guardando, setGuardando] = useState(false);
   const [procesando, setProcesando] = useState(null);
   const [recargar, setRecargar] = useState(0);
+  const { sesionInvalida } = useContext(AuthContext);
 
   useEffect(() => {
     const cargarDatos = async () => {
@@ -51,6 +53,7 @@ export const AdminProductos = () => {
         setProductos(dProductos.productos);
         setCategorias(dCategorias.categorias);
       } catch (err) {
+        if (sesionInvalida(err)) return;
         setError(err.message);
       }
     };
@@ -123,6 +126,7 @@ export const AdminProductos = () => {
         ? await pedir(`/productos/${editando}`, { metodo: 'PATCH', cuerpo })
         : await pedir('/productos', { metodo: 'POST', cuerpo });
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(err.message);
       setGuardando(false);
       return; // no se guardó nada: el formulario queda como estaba para corregir
@@ -133,6 +137,7 @@ export const AdminProductos = () => {
       if (archivo) await subirFoto(idProducto, archivo);
       setAviso(data.mensaje);
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(`El producto se guardó, pero la foto no: ${err.message}`);
     } finally {
       cancelarEdicion();
@@ -153,6 +158,7 @@ export const AdminProductos = () => {
       setAviso(data.mensaje);
       setRecargar((r) => r + 1);
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(err.message);
     } finally {
       setProcesando(null);
@@ -184,6 +190,7 @@ export const AdminProductos = () => {
       cancelarEdicionCategoria();
       setRecargar((r) => r + 1); 
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(err.message); 
     }
   };
@@ -197,6 +204,7 @@ export const AdminProductos = () => {
       setAviso(data.mensaje);
       setRecargar((r) => r + 1);
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(err.message); 
     }
   };

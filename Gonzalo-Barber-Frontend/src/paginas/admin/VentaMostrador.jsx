@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { pedir } from '../../utils/api';
 import { formatearPrecio } from '../../utils/formatos';
 import { calcularTotal } from '../../utils/carrito';
 import { BuscadorCliente } from '../../componentes/BuscadorCliente.jsx';
+import { AuthContext } from '../../context/AuthContext.jsx';
 
 export const VentaMostrador = ({ alVender }) => {
   const [productos, setProductos] = useState([]);
@@ -15,6 +16,8 @@ export const VentaMostrador = ({ alVender }) => {
   const [aviso, setAviso] = useState('');
   const [vendiendo, setVendiendo] = useState(false);
   const [recargarProductos, setRecargarProductos] = useState(0);
+  const { sesionInvalida } = useContext(AuthContext);
+
 
   //Productos activos (con su stock) para el select
   useEffect(() => {
@@ -23,6 +26,7 @@ export const VentaMostrador = ({ alVender }) => {
         const data = await pedir('/productos');
         setProductos(data.productos);
       } catch (err) {
+        if (sesionInvalida(err)) return;
         setError(err.message);
       }
     };
@@ -85,6 +89,7 @@ export const VentaMostrador = ({ alVender }) => {
       setRecargarProductos((r) => r + 1);
       alVender();
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(err.message);
     } finally {
       setVendiendo(false);

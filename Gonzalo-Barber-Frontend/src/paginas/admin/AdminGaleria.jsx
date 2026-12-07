@@ -1,7 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useContext } from 'react';
 import { pedir } from '../../utils/api';
 import { formatearDia } from '../../utils/fechas';
 import { urlImagen, enviarFormData } from '../../utils/imagenes';
+import { AuthContext } from '../../context/AuthContext.jsx';
+
 
 export const AdminGaleria = () => {
   const [imagenes, setImagenes] = useState([]);
@@ -15,6 +17,7 @@ export const AdminGaleria = () => {
   const [procesando, setProcesando] = useState(null);
   const [recargar, setRecargar] = useState(0);
   const refArchivos = useRef(null);
+  const { sesionInvalida } = useContext(AuthContext);
 
   useEffect(() => {
     const cargar = async () => {
@@ -22,6 +25,7 @@ export const AdminGaleria = () => {
         const data = await pedir('/galeria');
         setImagenes(data.imagenes);
       } catch (err) {
+        if (sesionInvalida(err)) return;
         setError(err.message);
       }
     };
@@ -63,6 +67,7 @@ export const AdminGaleria = () => {
         await enviarFormData('/galeria', 'POST', datos);
         subidas++;
       } catch (err) {
+        if (sesionInvalida(err)) return;
         fallas.push(`${archivo.name}: ${err.message}`);
       }
     }
@@ -91,6 +96,7 @@ export const AdminGaleria = () => {
       setEditando(null);
       setRecargar((r) => r + 1);
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(err.message);
     } finally {
       setProcesando(null);
@@ -107,6 +113,7 @@ export const AdminGaleria = () => {
       if (editando?.id === img.id_imagen) setEditando(null);
       setRecargar((r) => r + 1);
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(err.message);
     } finally {
       setProcesando(null);

@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { pedir } from '../../utils/api';
+import { AuthContext } from '../../context/AuthContext.jsx';
 
 
 const FORM_INICIAL = { nombre: '', descripcion: '', precio: '', duracion: '' };
@@ -13,6 +14,7 @@ export const AdminServicios = () => {
   const [guardando, setGuardando] = useState(false);
   const [procesando, setProcesando] = useState(null);
   const [recargar, setRecargar] = useState(0);
+  const { sesionInvalida } = useContext(AuthContext);
 
   useEffect(() => {
     const cargarServicios = async () => {
@@ -20,6 +22,7 @@ export const AdminServicios = () => {
         const data = await pedir('/servicios/todos');
         setServicios(data.servicios);
       } catch (err) {
+        if (sesionInvalida(err)) return;
         setError(err.message);
       }
     };
@@ -73,6 +76,7 @@ export const AdminServicios = () => {
       cancelarEdicion();
       setRecargar((r) => r + 1);
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(err.message);
     } finally {
       setGuardando(false);
@@ -92,6 +96,7 @@ export const AdminServicios = () => {
       setAviso(data.mensaje);
       setRecargar((r) => r + 1);
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setError(err.message);
     } finally {
       setProcesando(null);

@@ -20,7 +20,7 @@ export const Catalogo = () => {
   const [errorPedido, setErrorPedido] = useState('');
   const [pedidoHecho, setPedidoHecho] = useState(null);
   const [recargar, setRecargar] = useState(0);
-  const { usuario } = useContext(AuthContext);
+  const { usuario, sesionInvalida } = useContext(AuthContext);
 
   useEffect(() => {
     const cargarCategorias = async () => {
@@ -113,6 +113,7 @@ const total = calcularTotal(carrito);
       setPedidoHecho({ mensaje: data.mensaje, venta: data.venta, items: carrito });
       setCarrito([]);
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setErrorPedido(err.message);
     } finally {
       setEnviando(false);

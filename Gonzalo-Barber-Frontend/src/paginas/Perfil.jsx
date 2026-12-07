@@ -34,7 +34,7 @@ const TEXTO_TIPO = {
 };
 
 export const Perfil = () => {
-  const { usuario, setUsuario, cerrarSesion } = useContext(AuthContext);
+  const { usuario, setUsuario, cerrarSesion, sesionInvalida } = useContext(AuthContext);
   const [perfil, setPerfil] = useState(null);
   const [error, setError] = useState('');
   const [turnos, setTurnos] = useState([]);
@@ -107,6 +107,7 @@ useEffect(() => {
       const data = await pedir('/ventas/mis-compras');
       setCompras(data.ventas);
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setErrorCompra(err.message);
     }
   };
@@ -149,6 +150,7 @@ const cancelarCompra = async (idVenta) => {
     setAvisoCompra(data.mensaje);
     setRecargarCompras((r) => r + 1);
   } catch (err) {
+    if (sesionInvalida(err)) return;
     setErrorCompra(err.message);
   } finally {
     setCancelandoCompra(null);
@@ -189,6 +191,7 @@ const guardarDatos = async (e) => {
     setAvisoDatos(data.mensaje);
     setEditandoDatos(null);
   } catch (err) {
+    if (sesionInvalida(err)) return;
     setErrorDatos(err.message);
   } finally {
     setGuardandoDatos(false);

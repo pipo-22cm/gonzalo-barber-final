@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { pedir } from '../../utils/api';
 import { BuscadorCliente } from '../../componentes/BuscadorCliente.jsx';
 import { fechaHoy, sumarDias, formatearDia, formatearHora } from '../../utils/fechas';
+import { AuthContext } from '../../context/AuthContext.jsx';
 
 const COLOR_ESTADO = {
   pendiente: 'bg-secondary',
@@ -27,10 +28,12 @@ export const AdminAgenda = () => {
   const [errorNuevo, setErrorNuevo] = useState('');
   const [guardandoNuevo, setGuardandoNuevo] = useState(false);
   const [recargarHorarios, setRecargarHorarios] = useState(0);
+  const { sesionInvalida } = useContext(AuthContext);
 
   useEffect(() => {
     const cargar = async () => {
       setCargando(true);
+      setError('');
       try {
         const data = await pedir(`/turnos?fecha=${fecha}`);
         const ordenados = [...data.turnos].sort(
@@ -38,6 +41,7 @@ export const AdminAgenda = () => {
         );
         setTurnos(ordenados);
       } catch (err) {
+        if (sesionInvalida(err)) return;
         console.error(err);
         setError(err.message || 'No se pudieron cargar los turnos');
       } finally {
@@ -112,7 +116,8 @@ useEffect(() => {
       const data = await pedir(ruta, { metodo: 'PATCH', cuerpo });
       setAviso(data.mensaje);
       setRecargar((r) => r + 1);
-    } catch (err) {
+    } catch (err){
+      if (sesionInvalida(err)) return;
       setError(err.message);
     } finally {
       setProcesando(null);
@@ -151,6 +156,7 @@ const guardarReagendar = async () => {
     setReagendar(null);
     setRecargar((r) => r + 1);
   } catch (err) {
+    if (sesionInvalida(err)) return;
     setErrorReagendar(err.message);
     setReagendar({ ...reagendar, hora: '' });
     setRecargarHorarios((r) => r + 1);
@@ -191,6 +197,7 @@ const guardarNuevo = async () => {
     setNuevo(null);
     setRecargar((r) => r + 1);
   } catch (err) {
+    if (sesionInvalida(err)) return;
     setErrorNuevo(err.message);
     setNuevo({ ...nuevo, hora: '' });
     setRecargarHorarios((r) => r + 1);
