@@ -279,8 +279,8 @@ if (pedidoHecho) {
                     ) : (
                       <p className="small mb-0">
                         Para hacer el pedido tenés que{' '}
-                        <Link to="/login" className="link-light">iniciar sesión</Link> o{' '}
-                        <Link to="/registro" className="link-light">registrarte</Link>.
+                        <Link to="/login" state={{ desde: '/productos' }} className="link-light">iniciar sesión</Link> o{' '}
+                        <Link to="/registro" state={{ desde: '/productos' }} className="link-light">registrarte</Link>.
                       </p>
                     )}
                     <p className="small text-white-50 mt-2 mb-0">

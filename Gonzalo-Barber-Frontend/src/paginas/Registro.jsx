@@ -1,4 +1,4 @@
-import { useState, useContext } from 'react';
+import { useState, useContext, useLocation } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext.jsx';
 import logo from '../assets/logo.jpg';
@@ -18,6 +18,8 @@ export const Registro = () => {
   const [cargando, setCargando] = useState(false);
   const { setUsuario } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
+  const desde = location.state?.desde;
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -58,12 +60,12 @@ export const Registro = () => {
       });
       const dataLogin = await respuestaLogin.json();
       if (!respuestaLogin.ok) {
-        navigate('/login');
+        navigate('/login', { state: { desde } });
         return;
       }
 
       setUsuario(dataLogin.usuario);
-      navigate('/perfil');
+      navigate(desde ?? '/perfil', { replace: true });
     } catch (err) {
       setError(err.message || 'No se pudo conectar con el servidor');
     } finally {
@@ -135,7 +137,7 @@ export const Registro = () => {
           </div>
 
           <div className="text-center mt-3">
-            <Link to="/login" className="link-light">
+            <Link to="/login" state={{ desde }} className="link-light">
               ¿Ya tenés cuenta? Iniciá sesión
             </Link>
           </div>

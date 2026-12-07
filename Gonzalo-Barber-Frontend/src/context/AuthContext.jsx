@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect } from "react";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation  } from 'react-router-dom';
 
 
 export const AuthContext = createContext();
@@ -9,8 +9,9 @@ export function AuthProvider ({ children }) {
   const [usuario, setUsuario] = useState(null)
   const [cargando, setCargando] = useState(true)
   const navigate = useNavigate()
+  const location = useLocation()
 
-   const cerrarSesion = async () => {
+  const cerrarSesion = async () => {
     await fetch('http://localhost:3000/gonzaloBarber/auth/logout', {
       method: 'POST',
       credentials: 'include'
@@ -22,7 +23,7 @@ export function AuthProvider ({ children }) {
 const sesionInvalida = (error) => {
   if (error.status === 401 || error.status === 403) {
     if (error.status === 401) setUsuario(null);
-    navigate('/login', { replace: true });
+        navigate('/login', { replace: true, state: { desde: location.pathname } });
     return true;
   }
   return false;

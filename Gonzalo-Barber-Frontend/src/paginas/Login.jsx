@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext.jsx';
 import logo from '../assets/logo.jpg';
 
@@ -13,6 +13,8 @@ export const Login = () => {
     const [cargando, setCargando] = useState(false);
     const { setUsuario } = useContext(AuthContext);
     const navigate = useNavigate();
+    const location = useLocation();
+    const desde = location.state?.desde;
 
 
     const handleSubmit = async (e) => {
@@ -37,7 +39,8 @@ export const Login = () => {
             }
 
             setUsuario(data.usuario);
-            navigate(data.usuario.rol === 'admin' ? '/admin' : '/perfil');
+            const inicio = data.usuario.rol === 'admin' ? '/admin' : '/perfil';
+            navigate(desde ?? inicio, { replace: true });
 
         } catch (err) {
             console.error('Error de login:', err);
@@ -102,7 +105,7 @@ export const Login = () => {
                             <Link to="/olvide-password" className="link-light d-block mb-1">
                                 ¿Olvidaste tu contraseña?
                             </Link>
-                            <Link to="/registro" className="link-light">
+                            <Link to="/registro" state={{ desde }} className="link-light">
                                 ¿No tenés cuenta? Registrate
                             </Link>
                         </div>

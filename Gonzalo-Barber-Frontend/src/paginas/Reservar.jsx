@@ -86,7 +86,7 @@ export const Reservar = () => {
     const reservar = async () => {
     
         if (!usuario) {
-          navigate('/login');
+          navigate('/login', { state: { desde: '/reservar' } });
           return;
         }
 
@@ -108,7 +108,7 @@ export const Reservar = () => {
 
           if (res.status === 401) {
             setUsuario(null);
-            navigate('/login');
+            navigate('/login', { state: { desde: '/reservar' } });
             return;
           }
 
