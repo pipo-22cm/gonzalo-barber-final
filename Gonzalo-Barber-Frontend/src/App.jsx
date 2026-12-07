@@ -20,6 +20,7 @@ import { AdminGaleria } from './paginas/admin/AdminGaleria';
 import { Galeria } from './paginas/Galeria';
 import { Catalogo } from './paginas/Catalogo';
 import { NoEncontrada } from './paginas/NoEncontrada.jsx';
+import { BotonWhatsApp } from './componentes/BotonWhatsApp.jsx';
 import './App.css';
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
   }
 
   return (
+    <>
     <Routes>
 
       <Route path='/' element={<Inicio/>}/>
@@ -57,6 +59,8 @@ function App() {
       <Route path="/productos" element={<Catalogo />} />
       <Route path='*' element={<NoEncontrada/>}/>
     </Routes>
+    <BotonWhatsApp />
+    </>
   )
   
 }

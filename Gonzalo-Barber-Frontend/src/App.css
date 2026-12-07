@@ -42,8 +42,9 @@ body {
 }
 
 .pie {
-  background-color: rgba(20, 20, 20, 0.95);
-  padding: 1rem 0;
+  background-color: rgba(15, 15, 15, 0.97);
+  border-top: 3px solid var(--rojo-marca);
+  padding: 24px 0 12px;
 }
 
 .pie a {
@@ -157,6 +158,103 @@ body {
 @media (max-width: 768px) {
   .pagina {
     background-attachment: scroll;
+  }
+}
+
+/* Boton flotante de WhatsApp */
+.boton-whatsapp {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1040;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+  background-color: #25d366;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s;
+}
+
+.boton-whatsapp:hover {
+  color: #fff;
+  transform: scale(1.05);
+}
+
+/* Instagram */
+.pie-instagram {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pie-instagram-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af);
+  color: #fff;
+  transition: transform 0.2s;
+}
+
+.pie-instagram:hover .pie-instagram-icono {
+  transform: scale(1.1);
+}
+
+/* Pie de pagina */
+.pie-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.pie-marca {
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.pie-titulo {
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.pie-titulo::after {
+  content: '';
+  display: block;
+  width: 30px;
+  height: 2px;
+  margin-top: 0.5rem;
+  background-color: var(--rojo-marca);
+}
+
+.pie-copy {
+  margin-top: 10px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 767.98px) {
+  .pie-titulo::after {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .pie {
+    padding-bottom: 5rem;
   }
 }
 
