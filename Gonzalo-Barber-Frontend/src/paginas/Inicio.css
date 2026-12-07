@@ -48,6 +48,16 @@
   color: #f0f0f0;
 }
 
+.servicios-carrusel {
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.75rem;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
+
+.servicios-carrusel > div {
+  scroll-snap-align: start;
+}
+
 @media (max-width: 768px) {
   .inicio {
     background-attachment: scroll;
