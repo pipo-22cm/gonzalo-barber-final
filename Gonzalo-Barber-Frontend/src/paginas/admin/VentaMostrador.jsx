@@ -2,15 +2,13 @@ import { useState, useEffect } from 'react';
 import { pedir } from '../../utils/api';
 import { formatearPrecio } from '../../utils/formatos';
 import { calcularTotal } from '../../utils/carrito';
-
+import { BuscadorCliente } from '../../componentes/BuscadorCliente.jsx';
 
 export const VentaMostrador = ({ alVender }) => {
   const [productos, setProductos] = useState([]);
   const [productoElegido, setProductoElegido] = useState('');
   const [cantidad, setCantidad] = useState('1');
   const [carrito, setCarrito] = useState([]);
-  const [busqueda, setBusqueda] = useState('');
-  const [resultados, setResultados] = useState([]);
   const [cliente, setCliente] = useState(null);
   const [stockBajo, setStockBajo] = useState([]);
   const [error, setError] = useState('');
@@ -30,24 +28,6 @@ export const VentaMostrador = ({ alVender }) => {
     };
     cargar();
   }, [recargarProductos]);
-
-  // Buscador de clientes: espera 300 ms después de la última tecla
-  useEffect(() => {
-    const texto = busqueda.trim();
-    if (texto.length < 2) {
-      setResultados([]);
-      return;
-    }
-    const espera = setTimeout(async () => {
-      try {
-        const data = await pedir(`/usuarios?busqueda=${encodeURIComponent(texto)}`);
-        setResultados(data.usuarios);
-      } catch (err) {
-        setError(err.message);
-      }
-    }, 300);
-    return () => clearTimeout(espera);
-  }, [busqueda]);
 
   const agregar = () => {
     const producto = productos.find((p) => p.id_producto === Number(productoElegido));
@@ -80,12 +60,6 @@ export const VentaMostrador = ({ alVender }) => {
 
   const quitar = (idProducto) => {
     setCarrito((actual) => actual.filter((item) => item.producto_id !== idProducto));
-  };
-
-  const elegirCliente = (u) => {
-    setCliente(u);
-    setBusqueda('');
-    setResultados([]);
   };
 
   const total = calcularTotal(carrito);
@@ -222,50 +196,20 @@ export const VentaMostrador = ({ alVender }) => {
         {/* Derecha: cliente, total y vender */}
         <div className="col-12 col-lg-5">
           <label htmlFor="buscarCliente" className="form-label">Cliente (opcional)</label>
+          <div className="mb-3">
+            <BuscadorCliente
+              id="buscarCliente"
+              cliente={cliente}
+              alElegir={setCliente}
+              alQuitar={() => setCliente(null)}
+              ayuda='Escribí al menos 2 letras. Si no elegís a nadie, queda "Sin cliente".'
+            />
+        </div>
 
-          {cliente ? (
-            <div className="border border-light rounded p-2 d-flex justify-content-between align-items-center gap-2 mb-3">
-              <div>
-                {cliente.nombre} {cliente.apellido}
-                <div className="small text-white-50">{cliente.email}</div>
-              </div>
-              <button type="button" className="btn btn-outline-light btn-sm" onClick={() => setCliente(null)}>
-                Quitar
-              </button>
-            </div>
-          ) : (
-            <div className="mb-3">
-              <input
-                id="buscarCliente"
-                type="text"
-                className="form-control"
-                placeholder="Nombre, apellido o email"
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-              />
-              <div className="form-text text-white-50">
-                Escribí al menos 2 letras. Si no elegís a nadie, queda "Sin cliente".
-              </div>
-              {resultados.length > 0 && (
-                <div className="list-group mt-2">
-                  {resultados.map((u) => (
-                    <button
-                      key={u.id_usuario}
-                      type="button"
-                      className="list-group-item list-group-item-action"
-                      onClick={() => elegirCliente(u)}
-                    >
-                      {u.nombre} {u.apellido}
-                      <div className="small text-muted">{u.email}</div>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {busqueda.trim().length >= 2 && resultados.length === 0 && (
-                <div className="small text-white-50 mt-2">No se encontraron clientes.</div>
-              )}
-            </div>
-          )}
+        <div className="border border-light rounded p-3 mb-3 d-flex justify-content-between align-items-center">
+            <span>Total</span>
+            <span className="fs-4 fw-bold">{formatearPrecio(total)}</span>
+          </div>
 
           <div className="border border-light rounded p-3 mb-3 d-flex justify-content-between align-items-center">
             <span>Total</span>
