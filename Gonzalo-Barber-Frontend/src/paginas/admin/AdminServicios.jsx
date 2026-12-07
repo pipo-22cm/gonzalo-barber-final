@@ -63,6 +63,7 @@ export const AdminServicios = () => {
 
     const cuerpo = {
       nombre: form.nombre.trim(),
+      descripcion: form.descripcion.trim(),
       precio: Number(form.precio),
       duracion: Number(form.duracion),
     };
