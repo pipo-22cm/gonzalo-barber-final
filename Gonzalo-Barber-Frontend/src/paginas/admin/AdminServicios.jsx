@@ -67,7 +67,6 @@ export const AdminServicios = () => {
       precio: Number(form.precio),
       duracion: Number(form.duracion),
     };
-    if (form.descripcion.trim()) cuerpo.descripcion = form.descripcion.trim();
 
     try {
       const data = editando

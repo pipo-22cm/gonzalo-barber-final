@@ -114,10 +114,10 @@ export const AdminProductos = () => {
     const cuerpo = {
       categoria_id: Number(form.categoria_id),
       nombre: form.nombre.trim(),
+      descripcion: form.descripcion.trim(),
       precio: Number(form.precio),
       stock: Number(form.stock),
     };
-    if (form.descripcion.trim()) cuerpo.descripcion = form.descripcion.trim();
 
     // 1. Crear o editar el producto (JSON, como antes)
     let data;
