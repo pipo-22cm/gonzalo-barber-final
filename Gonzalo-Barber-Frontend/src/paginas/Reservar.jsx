@@ -4,6 +4,8 @@ import { AuthContext } from '../context/AuthContext';
 import { Encabezado } from '../componentes/Encabezado';
 import { PiePagina } from '../componentes/PiePagina';
 import { fechaHoy } from '../utils/fechas';
+import { pedir } from '../utils/api';
+import { formatearPrecio } from '../utils/formatos';
 
 const CLAVE_RESERVA = 'reservaPendiente';
 
@@ -36,22 +38,14 @@ export const Reservar = () => {
     useEffect(() => {
       const cargarServicios = async () => {
         try {
-          const res = await fetch('http://localhost:3000/gonzaloBarber/servicios');
-          const data = await res.json();
-      
-          if (!res.ok) {
-            setError(data.mensaje);
-            return;
-          }
-      
+          const data = await pedir('/servicios');
           setServicios(data.servicios);
           if (pendiente) {
             const servicio = data.servicios.find((s) => s.id_servicio === pendiente.servicio_id);
             if (servicio) setServicioElegido(servicio);
           }
         } catch (err) {
-          console.error(err);
-          setError('No se pudo conectar con el servidor');
+          setError(err.message);
         }
       };
 
@@ -70,24 +64,14 @@ export const Reservar = () => {
           setCargandoHorarios(true);
 
           try {
-            const res = await fetch(
-              `http://localhost:3000/gonzaloBarber/turnos/disponibilidad?fecha=${fecha}&servicio_id=${servicioElegido.id_servicio}`
-            );
-            const data = await res.json();
-
-            if (!res.ok) {
-              setError(data.mensaje);
-              return;
-            }
-
+            const data = await pedir(`/turnos/disponibilidad?fecha=${fecha}&servicio_id=${servicioElegido.id_servicio}`);
             setHorarios(data.horarios);
             if (pendiente) {
               if (data.horarios.includes(pendiente.hora)) setHoraElegida(pendiente.hora);
               setPendiente(null);
             }
           } catch (err) {
-            console.error(err);
-            setError('No se pudo conectar con el servidor');
+            setError(err.message);
           } finally {
             setCargandoHorarios(false);
           }
@@ -104,13 +88,8 @@ export const Reservar = () => {
     }
   }, []);
 
-    const ahora = new Date();
-    const anio = ahora.getFullYear();
-    const mes = String(ahora.getMonth() + 1).padStart(2, '0');
-    const dia = String(ahora.getDate()).padStart(2, '0');
-    const hoy = `${anio}-${mes}-${dia}`;
-
-      
+    const hoy = fechaHoy();
+    
     const fechaLinda = fecha.split('-').reverse().join('/');
     
     const irAlLogin = () => {
@@ -135,34 +114,19 @@ export const Reservar = () => {
         setErrorReserva('');
 
         try {
-          const res = await fetch('http://localhost:3000/gonzaloBarber/turnos', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({
-              servicio_id: servicioElegido.id_servicio,
-              fecha,
-              hora: horaElegida,
-            }),
+          const data = await pedir('/turnos', {
+            metodo: 'POST',
+            cuerpo: { servicio_id: servicioElegido.id_servicio, fecha, hora: horaElegida },
           });
-          const data = await res.json();
-
-          if (res.status === 401) {
+          setMensajeOk(data.mensaje);
+        } catch (err) {
+          if (err.status === 401) {
             setUsuario(null);
             irAlLogin();
             return;
           }
-
-          if (!res.ok) {
-            setErrorReserva(data.mensaje);
-            if (res.status === 409) setRecargar((r) => r + 1);
-            return;
-          }
-
-          setMensajeOk(data.mensaje);
-        } catch (err) {
-          console.error(err);
-          setErrorReserva('No se pudo conectar con el servidor');
+          setErrorReserva(err.message);
+          if (err.status === 409) setRecargar((r) => r + 1);
         } finally {
           setEnviando(false);
         }
