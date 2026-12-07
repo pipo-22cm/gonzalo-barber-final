@@ -5,22 +5,8 @@ import { Encabezado } from '../componentes/Encabezado.jsx';
 import { PiePagina } from '../componentes/PiePagina.jsx';
 import { pedir } from '../utils/api';
 import { formatearPrecio } from '../utils/formatos';
+import { formatearDia, formatearHora } from '../utils/fechas';
 import './Perfil.css';
-
-
-const formatearDia = (fechaHora) =>
-  new Date(fechaHora).toLocaleDateString('es-AR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  });
-
-const formatearHora = (fechaHora) =>
-  new Date(fechaHora).toLocaleTimeString('es-AR', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
 
 const COLOR_COMPRA = {
   pendiente: 'bg-secondary',
@@ -55,20 +41,11 @@ export const Perfil = () => {
   useEffect(() => {
     const cargarPerfil = async () => {
       try {
-        const respuesta = await fetch('http://localhost:3000/gonzaloBarber/usuarios/perfil', {
-          credentials: 'include'
-        });
-
-        if (!respuesta.ok) {
-          setError('No pudimos cargar tu perfil.');
-          return;
-        }
-
-        const data = await respuesta.json();
+        const data = await pedir('/usuarios/perfil');
         setPerfil(data.usuario);
       } catch (err) {
-        console.error('Error al cargar el perfil:', err);
-        setError('No se pudo conectar con el servidor.');
+        if (sesionInvalida(err)) return;
+        setError(err.message);
       }
     };
 
@@ -80,20 +57,11 @@ export const Perfil = () => {
 
     const cargarTurnos = async () => {
       try {
-        const res = await fetch('http://localhost:3000/gonzaloBarber/turnos/mis-turnos', {
-          credentials: 'include', 
-        });
-        const data = await res.json();
-
-        if (!res.ok) {
-          setErrorTurnos(data.mensaje);
-          return;
-        }
-
+        const data = await pedir('/turnos/mis-turnos');
         setTurnos(data.turnos);
       } catch (err) {
-        console.error(err);
-        setErrorTurnos('No se pudieron cargar los turnos');
+        if (sesionInvalida(err)) return;
+        setErrorTurnos(err.message);
       }
     };
 
@@ -120,21 +88,13 @@ const cancelarTurno = async (idTurno) => {
   setCancelando(idTurno);
   setErrorTurnos('');
   setAvisoTurnos('');
-  try {
-    const res = await fetch(
-      `http://localhost:3000/gonzaloBarber/turnos/${idTurno}/cancelar`,
-      { method: 'PATCH', credentials: 'include' }
-    );
-    const data = await res.json();
-    if (!res.ok) {
-      setErrorTurnos(data.mensaje);
-      return;
-    }
+    try {
+    const data = await pedir(`/turnos/${idTurno}/cancelar`, { metodo: 'PATCH' });
     setAvisoTurnos(data.mensaje);
     setRecargarTurnos((r) => r + 1);
   } catch (err) {
-    console.error(err);
-    setErrorTurnos('No se pudo conectar con el servidor');
+    if (sesionInvalida(err)) return;
+    setErrorTurnos(err.message);
   } finally {
     setCancelando(null);
   }
