@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { pedir } from '../../utils/api';
+import { BuscadorCliente } from '../../componentes/BuscadorCliente.jsx';
 import { fechaHoy, sumarDias, formatearDia, formatearHora } from '../../utils/fechas';
 
 const COLOR_ESTADO = {
@@ -21,6 +22,11 @@ export const AdminAgenda = () => {
   const [horariosLibres, setHorariosLibres] = useState([]);
   const [errorReagendar, setErrorReagendar] = useState('');
   const [recargar, setRecargar] = useState(0);
+  const [nuevo, setNuevo] = useState(null);
+  const [horariosNuevo, setHorariosNuevo] = useState([]);
+  const [errorNuevo, setErrorNuevo] = useState('');
+  const [guardandoNuevo, setGuardandoNuevo] = useState(false);
+  const [recargarHorarios, setRecargarHorarios] = useState(0);
 
   useEffect(() => {
     const cargar = async () => {
@@ -69,7 +75,25 @@ useEffect(() => {
     }
   };
   buscarHorarios();
-}, [reagendar?.fecha, reagendar?.servicio_id]);
+}, [reagendar?.fecha, reagendar?.servicio_id,recargarHorarios]);
+
+useEffect(() => {
+  if (!nuevo?.servicio_id) {
+    setHorariosNuevo([]);
+    return;
+  }
+  const buscarHorarios = async () => {
+    try {
+      const data = await pedir(
+        `/turnos/disponibilidad?fecha=${nuevo.fecha}&servicio_id=${nuevo.servicio_id}`
+      );
+      setHorariosNuevo(data.horarios);
+    } catch (err) {
+      setErrorNuevo(err.message);
+    }
+  };
+  buscarHorarios();
+}, [nuevo?.fecha, nuevo?.servicio_id, recargarHorarios]);
   
   const cambiarDia = (nuevaFecha) => {
     setError('');
@@ -96,6 +120,7 @@ useEffect(() => {
   };
 
   const abrirReagendar = (t) => {
+  setNuevo(null);
   setErrorReagendar('');
   setReagendar({
     id: t.id_turno,              
@@ -128,6 +153,49 @@ const guardarReagendar = async () => {
   } catch (err) {
     setErrorReagendar(err.message);
     setReagendar({ ...reagendar, hora: '' });
+    setRecargarHorarios((r) => r + 1);
+  }
+};
+
+const abrirNuevo = () => {
+  setReagendar(null);
+  setErrorNuevo('');
+  setNuevo({
+    cliente: null,
+    fecha: fecha < fechaHoy() ? fechaHoy() : fecha,
+    servicio_id: '',
+    hora: '',
+  });
+};
+
+const cambiarNuevo = (e) => {
+  setNuevo({ ...nuevo, [e.target.name]: e.target.value, hora: '' });
+};
+
+const guardarNuevo = async () => {
+  setErrorNuevo('');
+  setGuardandoNuevo(true);
+  try {
+    const data = await pedir('/turnos/admin', {
+      metodo: 'POST',
+      cuerpo: {
+        usuario_id: nuevo.cliente.id_usuario,
+        servicio_id: Number(nuevo.servicio_id),
+        fecha: nuevo.fecha,
+        hora: nuevo.hora,
+      },
+    });
+    setError('');
+    setAviso(data.mensaje);
+    setFecha(nuevo.fecha);
+    setNuevo(null);
+    setRecargar((r) => r + 1);
+  } catch (err) {
+    setErrorNuevo(err.message);
+    setNuevo({ ...nuevo, hora: '' });
+    setRecargarHorarios((r) => r + 1);
+  } finally {
+    setGuardandoNuevo(false);
   }
 };
 
@@ -155,6 +223,9 @@ const guardarReagendar = async () => {
             value={fecha}
             onChange={(e) => e.target.value && cambiarDia(e.target.value)}
           />
+          <button type="button" className="btn btn-marca btn-sm" onClick={abrirNuevo}>
+            Nuevo turno
+          </button>
         </div>
       </div>
 
@@ -209,7 +280,73 @@ const guardarReagendar = async () => {
               </button>
             </div>
           </div>
-        )}
+      )}
+      {nuevo && (
+        <div className="panel border border-warning mb-4">
+          <h5 className="mb-3">Nuevo turno</h5>
+
+          {errorNuevo && <div className="alert alert-danger">{errorNuevo}</div>}
+
+          <div className="row g-3 mb-3">
+            <div className="col-12 col-lg-4">
+              <label htmlFor="nt-cliente" className="form-label">Cliente</label>
+              <BuscadorCliente
+                id="nt-cliente"
+                cliente={nuevo.cliente}
+                alElegir={(u) => setNuevo({ ...nuevo, cliente: u })}
+                alQuitar={() => setNuevo({ ...nuevo, cliente: null })}
+                ayuda="Escribí al menos 2 letras. Tiene que tener cuenta en el sistema."
+              />
+            </div>
+            <div className="col-12 col-md-6 col-lg-4">
+              <label htmlFor="nt-servicio" className="form-label">Servicio</label>
+              <select id="nt-servicio" name="servicio_id" className="form-select"
+                value={nuevo.servicio_id} onChange={cambiarNuevo}>
+                <option value="">Elegí un servicio</option>
+                {servicios.map((s) => (
+                  <option key={s.id_servicio} value={s.id_servicio}>
+                    {s.nombre} ({s.duracion} min)
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="col-12 col-md-6 col-lg-4">
+              <label htmlFor="nt-fecha" className="form-label">Día</label>
+              <input id="nt-fecha" type="date" name="fecha" className="form-control"
+                min={fechaHoy()} value={nuevo.fecha} onChange={cambiarNuevo} />
+            </div>
+          </div>
+
+          {nuevo.servicio_id && (
+            <>
+              <p className="mb-2">Horarios libres:</p>
+              {horariosNuevo.length === 0 ? (
+                <p className="text-white-50">No hay horarios libres ese día.</p>
+              ) : (
+                <div className="d-flex flex-wrap gap-2 mb-3">
+                  {horariosNuevo.map((h) => (
+                    <button key={h} type="button"
+                      className={`btn btn-sm ${nuevo.hora === h ? 'btn-marca' : 'btn-outline-light'}`}
+                      onClick={() => setNuevo({ ...nuevo, hora: h })}>
+                      {h}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+          <div className="d-flex gap-2">
+            <button type="button" className="btn btn-marca"
+              disabled={!nuevo.cliente || !nuevo.hora || guardandoNuevo} onClick={guardarNuevo}>
+              {guardandoNuevo ? 'Guardando...' : 'Guardar turno'}
+            </button>
+            <button type="button" className="btn btn-outline-light" onClick={() => setNuevo(null)}>
+              Cerrar
+            </button>
+          </div>
+        </div>
+      )}
       {cargando ? (
         <p className="mb-0">Cargando turnos...</p>
       ) : turnos.length === 0 ? (
