@@ -11,6 +11,10 @@ export const pedir = async (ruta, { metodo = 'GET', cuerpo } = {}) => {
 
   const res = await fetch(`${API_URL}${ruta}`, opciones);
   const data = await res.json();
-  if (!res.ok) throw new Error(data.mensaje);
+  if (!res.ok) {
+  const error = new Error(data.mensaje);
+  error.status = res.status;
+  throw error;
+  }
   return data;
 };

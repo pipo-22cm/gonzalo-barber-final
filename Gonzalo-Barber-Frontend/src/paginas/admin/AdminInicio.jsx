@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { STOCK_MINIMO } from '../../constantes.js';
 import { fechaHoy, formatearDia, formatearHora } from '../../utils/fechas.js';
 import { pedir } from '../../utils/api.js';
-
+import { AuthContext } from '../../context/AuthContext.jsx';
 
 const COLOR_ESTADO = {
   pendiente: 'bg-secondary',
@@ -20,6 +20,7 @@ export const AdminInicio = () => {
   const [errorAccion, setErrorAccion] = useState('');
   const [procesando, setProcesando] = useState(null);
   const [recargar, setRecargar] = useState(0);
+  const { sesionInvalida } = useContext(AuthContext);
 
   useEffect(() => {
     const cargar = async () => {
@@ -43,6 +44,7 @@ export const AdminInicio = () => {
           sinCompletar: dSinCompletar.turnos,
         });
       } catch (err) {
+        if (sesionInvalida(err)) return;
         console.error(err);
         setError(err.message || 'No se pudieron cargar los datos');
       }
@@ -64,6 +66,7 @@ export const AdminInicio = () => {
       setAviso(data.mensaje);
       setRecargar((r) => r + 1); 
     } catch (err) {
+      if (sesionInvalida(err)) return;
       setErrorAccion(err.message);
     } finally {
       setProcesando(null);

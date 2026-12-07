@@ -19,6 +19,14 @@ export function AuthProvider ({ children }) {
     navigate('/');
   };
 
+const sesionInvalida = (error) => {
+  if (error.status === 401 || error.status === 403) {
+    if (error.status === 401) setUsuario(null);
+    navigate('/login', { replace: true });
+    return true;
+  }
+  return false;
+};
 
 
   useEffect(() => {
@@ -43,7 +51,7 @@ export function AuthProvider ({ children }) {
   }, [])
 
    return (
-    <AuthContext.Provider value={{ usuario, setUsuario, cargando, cerrarSesion }}>
+    <AuthContext.Provider value={{ usuario, setUsuario, cargando, cerrarSesion, sesionInvalida }}>
       {children}
     </AuthContext.Provider>
   )
