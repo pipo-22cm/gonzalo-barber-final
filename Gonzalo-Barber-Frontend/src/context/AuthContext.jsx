@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect } from "react";
 import { useNavigate, useLocation  } from 'react-router-dom';
-
+import { pedir } from '../utils/api';
 
 export const AuthContext = createContext();
 
@@ -12,13 +12,15 @@ export function AuthProvider ({ children }) {
   const location = useLocation()
 
   const cerrarSesion = async () => {
-    await fetch('http://localhost:3000/gonzaloBarber/auth/logout', {
-      method: 'POST',
-      credentials: 'include'
-    });
-    sessionStorage.removeItem('carrito');
-    setUsuario(null);
-    navigate('/');
+    try {
+      await pedir('/auth/logout', { metodo: 'POST' });
+    } catch (err) {
+      console.error('No se pudo cerrar la sesión en el servidor:', err);
+    } finally {
+      sessionStorage.removeItem('carrito');
+      setUsuario(null);
+      navigate('/');
+    }
   };
 
 const sesionInvalida = (error) => {
@@ -34,18 +36,12 @@ const sesionInvalida = (error) => {
   useEffect(() => {
     const verificarSesion = async () => {
       try {
-        const respuesta = await fetch('http://localhost:3000/gonzaloBarber/usuarios/perfil', {
-          credentials: 'include'
-        })
-
-        if (respuesta.ok) {
-          const data = await respuesta.json()
-          setUsuario(data.usuario)
-        }
+        const data = await pedir('/usuarios/perfil');
+        setUsuario(data.usuario);
       } catch (error) {
-        console.error('No se pudo verificar la sesión:', error)
+        if (error.status !== 401) console.error('No se pudo verificar la sesión:', error);
       } finally {
-        setCargando(false)
+        setCargando(false);
       }
     }
 
