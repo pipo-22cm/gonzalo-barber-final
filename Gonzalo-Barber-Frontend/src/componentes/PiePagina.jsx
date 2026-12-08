@@ -27,7 +27,7 @@ export const PiePagina = () => {
             <h2 className="pie-titulo">Dónde estamos</h2>
             <p className="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-3">
               <i className="bi bi-geo-alt" aria-hidden="true"></i>
-              Av. Principal 123 - Tucumán
+              Calle entre Rios - Juan B Alberdi - Tucumán
             </p>
             <a
               href={INSTAGRAM_URL}
