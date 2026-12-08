@@ -1,27 +1,272 @@
-body {
-  margin: 0;
-  padding: 0;
-  background-color: #121212;
-  color: #f8f9fa;
-  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  min-height: 100vh;
+:root {
+  --rojo-marca: #b4000c;
+  --rojo-marca-oscuro: #8a0009;
+  --fondo-oscuro: #1b1b1b;
 }
 
-#root {
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--fondo-oscuro);
+  color: #fff;
+}
+
+.btn-marca {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--rojo-marca);
+  --bs-btn-border-color: var(--rojo-marca);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--rojo-marca-oscuro);
+  --bs-btn-hover-border-color: var(--rojo-marca-oscuro);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--rojo-marca-oscuro);
+  --bs-btn-active-border-color: var(--rojo-marca-oscuro);
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.encabezado-menu a {
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.encabezado-menu a:hover {
+  color: var(--rojo-marca);
+}
+
+.pie {
+  background-color: rgba(15, 15, 15, 0.97);
+  border-top: 3px solid var(--rojo-marca);
+  padding: 24px 0 12px;
+}
+
+.pie a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.pie a:hover {
+  color: var(--rojo-marca);
+}
+
+.pagina {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background-color: var(--fondo-oscuro);
+  background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('./assets/fondo-inicio.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: #fff;
 }
 
-/* Card del módulo Login */
-.card {
-  border: 1px solid #333;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+.tarjeta {
+  background-color: rgba(0, 0, 0, 0.55);
+  border-radius: 10px;
+  padding: 2.5rem 2rem;
 }
 
-.form-control:focus {
-  background-color: #383d41 !important;
-  color: #ffffff !important;
-  border-color: #ffc107 !important;
-  box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25) !important;
+/*Panel Admin*/
+.pagina-admin {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--fondo-oscuro);
+  color: #fff;
+}
+
+/* Menu del panel */
+.admin-menu .nav-link {
+  color: #fff;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+.admin-menu .nav-link:hover {
+  color: var(--rojo-marca);
+}
+.admin-menu .nav-link.active {
+  border-bottom-color: var(--rojo-marca);
+  font-weight: 600;
+}
+
+.panel {
+  background-color: #262626;
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+
+/*Galeria*/
+
+.foto-galeria {
+  aspect-ratio: 1;
+  object-fit: cover;
+  transition: transform 0.2s;
+}
+
+.foto-galeria:hover {
+  transform: scale(1.03);
+}
+
+.visor-foto {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  cursor: pointer;
+}
+
+.visor-foto img {
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+}
+
+.visor-cerrar {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+/*Catalogo*/
+.foto-producto {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.foto-producto-vacia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+  .pagina {
+    background-attachment: scroll;
+  }
+}
+
+/* Boton flotante de WhatsApp */
+.boton-whatsapp {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1040;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+  background-color: #25d366;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s;
+}
+
+.boton-whatsapp:hover {
+  color: #fff;
+  transform: scale(1.05);
+}
+
+/* Instagram */
+.pie-instagram {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pie-instagram-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af);
+  color: #fff;
+  transition: transform 0.2s;
+}
+
+.pie-instagram:hover .pie-instagram-icono {
+  transform: scale(1.1);
+}
+
+/* Pie de pagina */
+.pie-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.pie-marca {
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.pie-titulo {
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.pie-titulo::after {
+  content: '';
+  display: block;
+  width: 30px;
+  height: 2px;
+  margin-top: 0.5rem;
+  background-color: var(--rojo-marca);
+}
+
+.pie-copy {
+  margin-top: 10px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.separador {
+  color: var(--rojo-marca);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+@media (max-width: 767.98px) {
+  .pie-titulo::after {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .pie {
+    padding-bottom: 5rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .carrito {
+    position: sticky;
+    top: 1rem;
+  }
 }

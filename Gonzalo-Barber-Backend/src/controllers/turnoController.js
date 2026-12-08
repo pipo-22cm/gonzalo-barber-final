@@ -1,6 +1,7 @@
 import { TurnoModel } from '../models/turnoModel.js';
 import { ServicioModel } from '../models/servicioModel.js';
 import { BloqueoModel } from '../models/bloqueoModel.js';
+import { UsuarioModel } from '../models/usuarioModel.js';
 import {DIAS_ATENCION, FRANJAS_HORARIAS, DURACION_BLOQUE, HORAS_LIMITE_CANCELAR, PUNTOS_POR_TURNO, ZONA_HORARIA} from '../config/negocio.js';
 import { seSuperpone } from '../utils/horarios.js'
 
@@ -149,6 +150,41 @@ static async disponibilidad(req, res) {
             });
 
             return res.status(201).json({ mensaje: 'Turno reservado con éxito', turno });
+    }
+
+    static async crearTurnoAdmin (req, res){
+
+            // Datos: el cliente viene del body (el que está logueado es el admin)
+            const { usuario_id, servicio_id, fecha, hora } = req.body
+
+            // ¿El cliente existe y es cliente?
+            const cliente = await UsuarioModel.perfilPorId(usuario_id)
+            if (!cliente || cliente.rol !== 'cliente'){
+                return res.status(400).json({ mensaje: 'El cliente elegido no existe' })
+            }
+
+            // ¿El servicio existe y está activo?
+            const servicio = await ServicioModel.buscarPorIdServicio(servicio_id)
+            if (!servicio || !servicio.estado){
+                return res.status(404).json({ mensaje: 'El servicio no esta disponible' })
+            }
+
+            // Mismas reglas que la reserva del cliente
+            const resultado = await validarHorario(servicio, fecha, hora, null)
+            if (resultado.status) {
+                return res.status(resultado.status).json({ mensaje: resultado.mensaje })
+            }
+
+            const turno = await TurnoModel.crearTurno({
+                usuario_id,
+                servicio_id,
+                fecha_hora: resultado.inicio
+            })
+
+            return res.status(201).json({
+                mensaje: `Turno reservado para ${cliente.nombre} ${cliente.apellido}`,
+                turno
+            })
     }
 
     static async misTurnos (req, res){
