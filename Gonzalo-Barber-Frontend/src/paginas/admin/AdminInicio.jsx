@@ -92,7 +92,6 @@ export const AdminInicio = () => {
     },
     {
       valor: formatearPrecio(datos.cobradoHoy),
-      valor: formatearPrecio(datos.cobradoHoy),
       detalle: 'Ventas completadas',
     },
     {
