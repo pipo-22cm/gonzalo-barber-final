@@ -21,7 +21,6 @@ import { Galeria } from './paginas/Galeria';
 import { Catalogo } from './paginas/Catalogo';
 import { NoEncontrada } from './paginas/NoEncontrada.jsx';
 import { BotonWhatsApp } from './componentes/BotonWhatsApp.jsx';
-import './App.css';
 
 function App() {
 
