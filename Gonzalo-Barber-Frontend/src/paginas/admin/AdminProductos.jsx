@@ -3,6 +3,7 @@ import { pedir } from '../../utils/api';
 import { STOCK_MINIMO } from '../../constantes';
 import { urlImagen, enviarFormData } from '../../utils/imagenes';
 import { AuthContext } from '../../context/AuthContext.jsx';
+import { formatearPrecio } from '../../utils/formatos';
 
 
 const FORM_INICIAL = {
