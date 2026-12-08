@@ -92,7 +92,7 @@ export const AdminInicio = () => {
     },
     {
       valor: formatearPrecio(datos.cobradoHoy),
-      valor: `$${Number(datos.cobradoHoy).toLocaleString('es-AR')}`,
+      valor: formatearPrecio(datos.cobradoHoy),
       detalle: 'Ventas completadas',
     },
     {
